@@ -1,0 +1,3 @@
+import mongoose from 'mongoose';
+const schema=new mongoose.Schema({orderId:{type:mongoose.Schema.Types.ObjectId,ref:'Order',required:true,index:true},userId:{type:mongoose.Schema.Types.ObjectId,ref:'User',required:true},provider:{type:String,enum:['razorpay','cod'],required:true},providerOrderId:{type:String,index:true,sparse:true},providerPaymentId:{type:String,index:true,sparse:true},amount:{type:Number,required:true},currency:{type:String,default:'INR'},status:{type:String,enum:['created','authorized','paid','failed','refunded'],default:'created'},verifiedAt:Date,webhookEventIds:[String],refunds:[{providerRefundId:String,amount:Number,status:String,createdAt:Date}]},{timestamps:true});
+export default mongoose.model('Payment',schema);

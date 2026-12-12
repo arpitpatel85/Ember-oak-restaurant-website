@@ -1,0 +1,17 @@
+import 'dotenv/config';
+import http from 'node:http';
+import mongoose from 'mongoose';
+import { Server } from 'socket.io';
+import app from './app.js';
+import { connectDatabase } from './config/db.js';
+const port=Number(process.env.PORT||5000);
+if(process.env.NODE_ENV==='production'&&!process.env.JWT_ACCESS_SECRET)throw new Error('JWT_ACCESS_SECRET is required in production.');
+await connectDatabase();
+const server=http.createServer(app);
+const allowedOrigins=(process.env.CLIENT_URL||'http://localhost:5173').split(',').map(x=>x.trim());
+const io=new Server(server,{cors:{origin:process.env.NODE_ENV==='production'?allowedOrigins:true,credentials:true}});
+io.use(async(socket,next)=>{try{const cookie=socket.handshake.headers.cookie||'';const cookieToken=cookie.split(';').map(v=>v.trim()).find(v=>v.startsWith('accessToken='))?.slice('accessToken='.length);const token=socket.handshake.auth?.token||decodeURIComponent(cookieToken||'');if(!token)return next(new Error('Authentication required'));const jwt=(await import('jsonwebtoken')).default;const payload=jwt.verify(token,process.env.JWT_ACCESS_SECRET||'local-demo-secret-change-before-production');socket.userId=payload.sub;next();}catch{next(new Error('Invalid session'));}});
+io.on('connection',socket=>{socket.join(`user:${socket.userId}`);});
+app.set('io',io);
+server.listen(port,'0.0.0.0',()=>console.log(`Ember & Oak API listening on ${port}`));
+const shutdown=async()=>{server.close();await mongoose.disconnect();process.exit(0);};process.on('SIGTERM',shutdown);process.on('SIGINT',shutdown);

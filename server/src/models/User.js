@@ -1,0 +1,5 @@
+import mongoose from 'mongoose';
+const addressSchema = new mongoose.Schema({ label:String, line1:{type:String,required:true}, line2:String, city:{type:String,required:true}, state:String, pincode:{type:String,required:true}, instructions:String, isDefault:{type:Boolean,default:false} },{_id:true});
+const userSchema = new mongoose.Schema({ name:{type:String,required:true,trim:true,maxlength:100}, email:{type:String,required:true,unique:true,lowercase:true,trim:true,index:true}, passwordHash:{type:String,required:true,select:false}, role:{type:String,enum:['user','admin'],default:'user',immutable:true}, phone:{type:String,trim:true}, addresses:[addressSchema], accountStatus:{type:String,enum:['active','suspended'],default:'active'}, emailVerificationStatus:{type:Boolean,default:false}, resetTokenHash:String, resetTokenExpiresAt:Date },{timestamps:true});
+userSchema.set('toJSON',{transform:(_doc,ret)=>{delete ret.passwordHash;delete ret.resetTokenHash;delete ret.resetTokenExpiresAt;return ret;}});
+export default mongoose.model('User',userSchema);
