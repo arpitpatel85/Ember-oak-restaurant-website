@@ -21,22 +21,73 @@ function Layout() {
   </Routes><Footer/>{toast && <div className="toast-pop"><span><FiCheck/></span>{toast}</div>}</>;
 }
 
+const HERO_SLIDES = [
+  {
+    titleTag: "THE",
+    titleMain: <>EMBER<br/>SMASH</>,
+    titleSub: "OUR HOUSE FAVOURITE",
+    image: "/images/hero-burger.jpg",
+    alt: "The Ember Smash burger, fresh from the grill",
+    note: <>Made with love<br/>and a little smoke</>,
+    heading: <>Good food.<br/><em>Great mood.</em></>,
+    tagline: "Big, honest flavours. The kind of food that brings everyone a little closer to the table."
+  },
+  {
+    titleTag: "WILD",
+    titleMain: <>TRUFFLE<br/>PIZZA</>,
+    titleSub: "SLOW FERMENTED",
+    image: "/images/wild-mushroom-pizza.jpg",
+    alt: "Wild Mushroom Truffle Pizza",
+    note: <>Fior di latte,<br/>truffle cream & thyme</>,
+    heading: <>Flame kissed.<br/><em>Crispy crust.</em></>,
+    tagline: "Slow-fermented sourdough crust topped with wild mushrooms, truffle cream & parmesan snow."
+  },
+  {
+    titleTag: "SMOKY",
+    titleMain: <>BUTTER<br/>CHICKEN</>,
+    titleSub: "SILKY & RICH",
+    image: "/images/butter-chicken.jpg",
+    alt: "Smoky Butter Chicken Makhani",
+    note: <>Simmered in silky<br/>tomato makhani</>,
+    heading: <>Rich flavours.<br/><em>Pure comfort.</em></>,
+    tagline: "Tandoor-kissed tender chicken simmered in a silky, rich tomato makhani with fresh butter & cream."
+  }
+];
+
 function Home() {
  const { products, categories, apiStatus } = useShop();
  const featured = products.filter(p => p.featured || p.bestseller).slice(0,4);
  const picks = featured.length ? featured : products.slice(0,4);
+ const [slide, setSlide] = useState(0);
+
+ useEffect(() => {
+   const timer = setInterval(() => {
+     setSlide(prev => (prev + 1) % HERO_SLIDES.length);
+   }, 4000);
+   return () => clearInterval(timer);
+ }, []);
+
+ const current = HERO_SLIDES[slide];
+
  return <main>
   <section className="hero-wrap"><div className="container hero">
-   <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-line"/> MADE SLOW. SERVED HOT.</div><h1>Good food.<br/><em>Great mood.</em></h1><p>Big, honest flavours. The kind of food that brings everyone a little closer to the table.</p><div className="hero-ctas"><Link className="button button-orange" to="/menu">Find your favourite <FiArrowUpRight/></Link><Link className="text-link" to="/about">A little about us <FiArrowRight/></Link></div><div className="hero-trust"><span><i className="trust-icon">✳</i> Fresh, never frozen</span><span><i className="trust-icon">◷</i> At your door in 35 min</span></div>
-   </div><div className="hero-visual"><img src="/images/hero-burger.jpg" alt="The Ember Smash burger, fresh from the grill"/><div className="hero-image-shade"/><div className="hero-sticker"><span>THE</span><b>EMBER<br/>SMASH</b><small>OUR HOUSE FAVOURITE</small></div><div className="hero-note"><span>✦</span> Made with love<br/>and a little smoke</div></div>
-   <div className="hero-index"><span>01</span><i/> 03</div>
+   <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-line"/> MADE SLOW. SERVED HOT.</div><h1>{current.heading}</h1><p>{current.tagline}</p><div className="hero-ctas"><Link className="button button-orange" to="/menu">Find your favourite <FiArrowUpRight/></Link><Link className="text-link" to="/about">A little about us <FiArrowRight/></Link></div><div className="hero-trust"><span><i className="trust-icon">✳</i> Fresh, never frozen</span><span><i className="trust-icon">◷</i> At your door in 35 min</span></div>
+   </div><div className="hero-visual" key={slide}><img className="hero-slide-img" src={current.image} alt={current.alt}/><div className="hero-image-shade"/><div className="hero-sticker"><span>{current.titleTag}</span><b>{current.titleMain}</b><small>{current.titleSub}</small></div><div className="hero-note"><span>✦</span> {current.note}</div></div>
+   <div className="hero-index">
+     {HERO_SLIDES.map((_, idx) => (
+       <button key={idx} className={`hero-slide-dot ${slide === idx ? 'active' : ''}`} onClick={() => setSlide(idx)} aria-label={`Slide ${idx + 1}`}>
+         0{idx + 1}
+       </button>
+     ))}
+     <i/> 0{HERO_SLIDES.length}
+   </div>
   </div></section>
   <div className="ticker"><div className="ticker-track"><span>GOOD FOOD, GATHERED</span><b>✳</b><span>FIRE-KISSED FLAVOUR</span><b>✳</b><span>MADE FRESH TO ORDER</span><b>✳</b><span>GOOD FOOD, GATHERED</span><b>✳</b><span>FIRE-KISSED FLAVOUR</span><b>✳</b></div></div>
   <section className="section menu-preview" id="popular"><div className="container"><div className="section-head"><div><div className="eyebrow eyebrow-dark"><span className="eyebrow-line"/> A FEW CROWD PLEASERS</div><h2>Worth a <em>second bite.</em></h2></div><Link className="text-link" to="/menu">The whole menu <FiArrowUpRight/></Link></div>
    {apiStatus === 'loading' && <div className="loading-line">Stoking the kitchen…</div>}
    <div className="product-grid">{picks.map(p=><ProductCard product={p} key={p._id}/>)}</div>
   </div></section>
-  <section className="category-band"><div className="container"><div className="section-head"><div><div className="eyebrow"><span className="eyebrow-line"/> FOLLOW YOUR CRAVING</div><h2>Today feels like <em>…</em></h2></div><Link className="text-link text-link-light" to="/menu">Explore everything <FiArrowUpRight/></Link></div><div className="category-list">{categories.filter(c=>c.name!=='All').slice(0,6).map((c,i)=><Link className={`category-tile cat-${i}`} key={c.name} to={`/menu?category=${encodeURIComponent(c.name)}`}><span className="category-symbol">{c.icon || '✦'}</span><span>{c.name}</span><FiArrowUpRight className="category-arrow"/></Link>)}</div></div></section>
+  <section className="category-band"><div className="container"><div className="section-head"><div><div className="eyebrow"><span className="eyebrow-line"/> FOLLOW YOUR CRAVING</div><h2>Today feels like <em>…</em></h2></div><Link className="text-link text-link-light" to="/menu">Explore everything <FiArrowUpRight/></Link></div><div className="category-list">{categories.filter(c=>c.name!=='All').slice(0,6).map((c,i)=>{const categoryImg=c.image||({Burgers:'/images/hero-burger.jpg',Pizza:'/images/wild-mushroom-pizza.jpg',Indian:'/images/butter-chicken.jpg',Sides:'/images/truffle-fries.jpg',Desserts:'/images/chocolate-tart.jpg',Drinks:'/images/mango-cooler.jpg'})[c.name]||'/images/hero-burger.jpg';return <Link className={`category-tile cat-${i}`} key={c.name} to={`/menu?category=${encodeURIComponent(c.name)}`}><img className="category-tile-img" src={categoryImg} alt={c.name}/><div className="category-tile-overlay"/><span className="category-symbol">{c.icon || '✦'}</span><span className="category-title-text">{c.name}</span><FiArrowUpRight className="category-arrow"/></Link>})}</div></div></section>
   <section className="offer-feature"><div className="container offer-panel"><div className="offer-badge">A LITTLE<br/><b>EXTRA</b></div><div className="offer-copy"><div className="eyebrow"><span className="eyebrow-line"/> FIRST ROUND’S ON US</div><h2>Good things<br/>come in <em>twos.</em></h2><p>New around here? Take 15% off your first order. No fuss, just really good food.</p><Link className="button button-dark" to="/offers">See what’s cooking <FiArrowUpRight/></Link></div><div className="offer-art"><div className="offer-orbit orbit-one"/><div className="offer-orbit orbit-two"/><div className="offer-art-text"><span>15</span><sup>%</sup><small>OFF YOUR FIRST ORDER</small></div><span className="offer-flower">✳</span></div></div></section>
   <section className="story-section"><div className="container story-grid"><div className="story-art"><div className="story-photo"><img src="/images/hero-burger.jpg" alt="A freshly grilled Ember & Oak burger"/></div><div className="story-seal">GOOD<br/>FOOD<br/><span>since</span><br/>2021</div><span className="story-caption">A little heat. A lot of heart.</span></div><div className="story-copy"><div className="eyebrow eyebrow-dark"><span className="eyebrow-line"/> THE LONG WAY ROUND</div><h2>We believe good food should feel like <em>coming home.</em></h2><p>That’s why we take our time. We source thoughtfully, prep every morning and cook over an open flame whenever we can. Nothing fancy for the sake of it. Just food made with care, and people who care about making it.</p><Link className="text-link" to="/about">A little more about us <FiArrowUpRight/></Link><div className="story-stats"><div><strong>4.9<span>/5</span></strong><small>NEIGHBOURHOOD FAVOURITE</small></div><div><strong>35<span>min</span></strong><small>AVERAGE DELIVERY</small></div><div><strong>100<span>%</span></strong><small>MADE FRESH DAILY</small></div></div></div></div></section>
   <section className="review-section"><div className="container review-wrap"><div className="eyebrow"><span className="eyebrow-line"/> KIND WORDS, FULL HEARTS</div><div className="review-quote">“The kind of burger you think about <em>the next day.</em>”</div><div className="review-by"><span className="review-avatar">AM</span><div><b>Aarav M.</b><small>EMBER & OAK REGULAR · VERIFIED ORDER</small></div><div className="review-stars">★★★★★</div></div></div></section>

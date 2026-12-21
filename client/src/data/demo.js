@@ -1,11 +1,11 @@
 export const categories = [
   { name: 'All', icon: '✦' },
-  { name: 'Burgers', icon: '◉' },
-  { name: 'Pizza', icon: '◌' },
-  { name: 'Indian', icon: '♨' },
-  { name: 'Sides', icon: '✧' },
-  { name: 'Desserts', icon: '♡' },
-  { name: 'Drinks', icon: '◍' }
+  { name: 'Burgers', icon: '◉', image: '/images/hero-burger.jpg' },
+  { name: 'Pizza', icon: '◌', image: '/images/wild-mushroom-pizza.jpg' },
+  { name: 'Indian', icon: '♨', image: '/images/butter-chicken.jpg' },
+  { name: 'Sides', icon: '✧', image: '/images/truffle-fries.jpg' },
+  { name: 'Desserts', icon: '♡', image: '/images/chocolate-tart.jpg' },
+  { name: 'Drinks', icon: '◍', image: '/images/mango-cooler.jpg' }
 ];
 
 export const products = [
